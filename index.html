@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quarter Life Reset Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Cormorant+Garamond:ital,wght@1,400;1,600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --mauve:#6B4C6B; --terracotta:#C17B5C; --cream:#F5EDE8; --charcoal:#1C1C1E; --sage:#8FAF8A; --gold:#C9A86C;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--cream);
+  font-family:'DM Sans',sans-serif;
+  color:var(--charcoal);
+  line-height:1.6;
+}
+.container{max-width:794px;margin:0 auto;background:white;min-height:100vh;box-shadow:0 0 40px rgba(107,76,107,0.1)}
+
+/* Fixed Nav */
+.nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(245,237,232,0.95);backdrop-filter:blur(10px);
+  padding:12px 20px;border-bottom:2px solid var(--mauve);
+  display:flex;gap:8px;overflow-x:auto;
+}
+.nav button{
+  padding:8px 16px;border:2px solid var(--mauve);
+  background:transparent;border-radius:20px;
+  font-family:'DM Sans';font-size:12px;font-weight:500;
+  cursor:pointer;white-space:nowrap;transition:0.3s;
+  color:var(--charcoal);
+}
+.nav button.active{
+  background:var(--mauve);color:var(--cream);
+  transform:scale(1.05);
+}
+
+/* Page */
+.page{display:none;padding:40px 50px;animation:fadeUp 0.6s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+h1{
+  font-family:'Playfair Display',serif;
+  font-style:italic;font-weight:700;
+  font-size:42px;color:var(--mauve);
+  margin-bottom:10px;text-align:center;
+}
+h2{
+  font-family:'Playfair Display',serif;
+  color:var(--terracotta);
+  font-size:28px;margin:30px 0 15px;
+}
+.subtitle{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;font-size:20px;
+  color:var(--terracotta);text-align:center;margin-bottom:30px;
+}
+.eyebrow{
+  font-size:12px;text-transform:uppercase;
+  letter-spacing:2px;color:var(--sage);
+  text-align:center;margin-bottom:15px;
+}
+
+/* Inputs */
+input,textarea{
+  width:100%;padding:12px;border:2px solid var(--cream);
+  border-radius:10px;font-family:'DM Sans';font-size:15px;
+  background:var(--cream);color:var(--charcoal);
+  transition:0.3s;margin-bottom:12px;
+}
+input:focus,textarea:focus{
+  outline:none;border-color:var(--terracotta);
+  background:white;box-shadow:0 0 0 3px rgba(193,123,92,0.1);
+}
+textarea{resize:vertical;min-height:100px}
+
+/* Quote Box */
+.quote-box{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;font-size:18px;
+  color:var(--mauve);text-align:center;
+  padding:25px;border-left:4px solid var(--gold);
+  background:rgba(201,168,108,0.1);
+  margin:25px 0;border-radius:8px;
+}
+
+/* Checkbox grid */
+.checklist-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  margin:20px 0;
+}
+.checkbox-item{
+  display:flex;gap:10px;align-items:flex-start;
+  padding:12px;background:var(--cream);
+  border-radius:10px;cursor:pointer;
+  transition:0.2s;
+}
+.checkbox-item:hover{background:rgba(245,237,232,0.8)}
+.checkbox-item input{width:auto;margin:3px 0 0 0}
+.checkbox-item.checked{background:rgba(143,175,138,0.2);border:2px solid var(--sage)}
+
+/* Slider */
+.slider-wrap{margin:20px 0}
+.slider{
+  -webkit-appearance:none;width:100%;height:8px;
+  background:var(--cream);border-radius:5px;outline:none;
+}
+.slider::-webkit-slider-thumb{
+  -webkit-appearance:none;width:24px;height:24px;
+  background:var(--terracotta);border-radius:50%;
+  cursor:pointer;box-shadow:0 2px 8px rgba(193,123,92,0.3);
+}
+
+/* Mood wheel */
+.mood-wheel{
+  display:grid;grid-template-columns:repeat(6,1fr);
+  gap:10px;margin:20px 0;
+}
+.mood-btn{
+  padding:15px;border:2px solid var(--cream);
+  background:var(--cream);border-radius:12px;
+  font-size:28px;text-align:center;cursor:pointer;
+  transition:0.3s;
+}
+.mood-btn.active{
+  border-color:var(--terracotta);
+  background:rgba(193,123,92,0.2);
+  transform:scale(1.1);
+}
+
+/* Star rating */
+.stars{display:flex;gap:8px;font-size:32px}
+.star{cursor:pointer;color:var(--cream);transition:0.2s}
+.star.active{color:var(--gold)}
+
+/* Burn button */
+.burn-btn{
+  padding:14px 32px;background:var(--mauve);
+  color:var(--cream);border:none;border-radius:50px;
+  font-weight:600;cursor:pointer;margin:20px auto;
+  display:block;transition:0.3s;
+}
+.burn-btn:hover{background:var(--charcoal);transform:scale(1.05)}
+.burned{animation:strikethrough 1s forwards}
+@keyframes strikethrough{to{text-decoration:line-through;opacity:0.5}}
+
+/* Grid layouts */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:25px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+
+/* Print button */
+.print-btn{
+  position:fixed;bottom:30px;right:30px;
+  padding:14px 28px;background:var(--terracotta);
+  color:white;border:none;border-radius:50px;
+  font-weight:600;cursor:pointer;
+  box-shadow:0 6px 20px rgba(193,123,92,0.4);
+  z-index:99;
+}
+.print-btn:hover{transform:scale(1.08)}
+
+/* Footer */
+.page-footer{
+  text-align:center;font-size:11px;
+  color:var(--mauve);opacity:0.6;
+  margin-top:40px;padding-top:20px;
+  border-top:1px solid var(--cream);
+}
+
+/* Dark section */
+.dark-section{
+  background:var(--mauve);color:var(--cream);
+  padding:30px;border-radius:20px;margin:20px 0;
+}
+.dark-section input,.dark-section textarea{
+  background:rgba(245,237,232,0.1);color:var(--cream);
+  border-color:rgba(245,237,232,0.3);
+}
+
+/* Print styles */
+@media print{
+  .nav,.print-btn{display:none}
+  .page{display:block !important;margin-bottom:40px;page-break-after:always}
+  body{background:white}
+  .container{box-shadow:none}
+}
+
+/* Mobile */
+@media(max-width:768px){
+  .page{padding:25px 20px}
+  h1{font-size:32px}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .checklist-grid{grid-template-columns:1fr}
+  .mood-wheel{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  
+  <!-- Fixed Navigation -->
+  <div class="nav">
+    <button class="active" onclick="showPage(1)">Cover</button>
+    <button onclick="showPage(2)">Who Am I</button>
+    <button onclick="showPage(3)">Crisis Check</button>
+    <button onclick="showPage(4)">Values</button>
+    <button onclick="showPage(5)">Life Wheel</button>
+    <button onclick="showPage(6)">Letting Go</button>
+    <button onclick="showPage(7)">Becoming</button>
+    <button onclick="showPage(8)">Mental Health</button>
+    <button onclick="showPage(9)">Career</button>
+    <button onclick="showPage(10)">Relationships</button>
+    <button onclick="showPage(11)">90-Day Plan</button>
+    <button onclick="showPage(12)">Letter</button>
+  </div>
+
+  <!-- PAGE 1: COVER -->
+  <div class="page active" id="page1">
+    <div style="text-align:center;padding:60px 0;background:linear-gradient(135deg,var(--mauve),var(--cream));border-radius:30px;position:relative;overflow:hidden">
+      <div style="font-size:120px;opacity:0.1;position:absolute;top:20px;left:50%;transform:translateX(-50%)">2026</div>
+      <div class="eyebrow">For the ones figuring it out ✦</div>
+      <h1 style="color:var(--cream);font-size:52px;position:relative;z-index:2">Quarter Life Reset</h1>
+      <div class="subtitle" style="color:var(--cream)">— a guide back to yourself —</div>
+      <div style="font-size:40px;margin:20px 0">🌙</div>
+      
+      <div style="max-width:400px;margin:40px auto 0">
+        <input type="text" placeholder="Your Name" id="name" style="background:rgba(255,255,255,0.9)">
+        <input type="date" id="startDate" style="background:rgba(255,255,255,0.9)">
+        <textarea placeholder="My intention with this planner..." id="intention" rows="3" style="background:rgba(255,255,255,0.9)"></textarea>
+      </div>
+      
+      <div style="margin-top:50px;color:var(--cream);font-style:italic;font-size:18px">You are not lost. You are in between. 🌙</div>
+    </div>
+    <div class="page-footer">Quarter Life Reset • Page 1</div>
+  </div>
+
+  <!-- PAGE 2: WHO AM I RIGHT NOW -->
+  <div class="page" id="page2">
+    <h2>Who Am I Right Now?</h2>
+    
+    <h3>The Honest Truth</h3>
+    <textarea placeholder="Stream of consciousness... no filter, just truth" id="honestTruth" rows="6"></textarea>
+    
+    <div class="grid-2">
+      <div>
+        <h3>What I Know For Sure</h3>
+        <input placeholder="1. " id="know1">
+        <input placeholder="2. " id="know2">
+        <input placeholder="3. " id="know3">
+        <input placeholder="4. " id="know4">
+        <input placeholder="5. " id="know5">
+      </div>
+      <div>
+        <h3>What I'm Still Figuring Out</h3>
+        <input placeholder="1. " id="figuring1">
+        <input placeholder="2. " id="figuring2">
+        <input placeholder="3. " id="figuring3">
+        <input placeholder="4. " id="figuring4">
+        <input placeholder="5. " id="figuring5">
+      </div>
+    </div>
+    
+    <div class="grid-2">
+      <div>
+        <h3>How Others See Me</h3>
+        <textarea id="othersSee" rows="5"></textarea>
+      </div>
+      <div>
+        <h3>How I See Myself</h3>
+        <textarea id="iSee" rows="5"></textarea>
+      </div>
+    </div>
+    
+    <h3>Words that describe me RIGHT NOW</h3>
+    <input placeholder="Type words separated by commas..." id="describingWords">
+    
+    <div class="quote-box">You're allowed to be a work in progress AND enough at the same time.</div>
+    <div class="page-footer">Quarter Life Reset • Page 2</div>
+  </div>
+
+  <!-- PAGE 3: CRISIS ASSESSMENT -->
+  <div class="page" id="page3">
+    <h2>Where am I in my story?</h2>
+    <p style="text-align:center;margin-bottom:25px;opacity:0.7">Check all that feel true right now</p>
+    
+    <div class="checklist-grid" id="crisisChecklist">
+      <div class="checkbox-item"><input type="checkbox"><span>I don't know what I want from life</span></div>
+      <div class="checkbox-item"><input type="checkbox"><span>I compare myself to peers constantly</span></div>
+      <div class="checkbox-item"><input type="checkbox"><span>I feel behind on life milestones</span></div>
+      <div class="checkbox-item"><input type="checkbox"><span>I've outgrown old friendships</span></div>
+      <div class="checkbox-item"><input type="checkbox"><span>I'm exhausted but can't explain why</span></div>
+      <div class="checkbox-item"><input type="checkbox"><span>I feel pressure to have it "figured out"</span></div>
+      <div class="checkbox-item"><input type="checkbox"><span>I'm afraid of making the wrong choice</span></div>
+      <div class="checkbox-item"><input type="checkbox"><span>I miss a version of myself I used to be</span></div>
+      <div class="checkbox-item"><input type="checkbox"><span>I feel stuck between who I was and who I want to be</span></div>
+      <div class="checkbox-item"><input type="checkbox"><span>I'm grieving an old dream or version of my life</span></div>
+      <div class="checkbox-item"><input type="checkbox"><span>I don't recognize myself anymore</span></div>
+      <div class="checkbox-item"><input type="checkbox"><span>I'm changing but don't know who I'm becoming</span></div>
+      <div class="checkbox-item"><input type="checkbox"><span>I feel lonely even around people</span></div>
+      <div class="checkbox-item"><input type="checkbox"><span>I'm questioning everything I believed</span></div>
+      <div class="checkbox-item"><input type="checkbox"><span>I want different things than I did 2 years ago</span></div>
+      <div class="checkbox-item"><input type="checkbox"><span>I feel guilty for not being "grateful enough"</span></div>
+      <div class="checkbox-item"><input type="checkbox"><span>I'm tired of pretending I'm okay</span></div>
+      <div class="checkbox-item"><input type="checkbox"><span>I want to start over but don't know how</span></div>
+      <div class="checkbox-item"><input type="checkbox"><span>I feel invisible or misunderstood</span></div>
+      <div class="checkbox-item"><input type="checkbox"><span>I'm holding onto something that's hurting me</span></div>
+    </div>
+    
+    <div style="text-align:center;margin:30px 0">
+      <div style="font-size:48px;font-weight:700;color:var(--terracotta)" id="crisisScore">0</div>
+      <div style="opacity:0.7">out of 20 checked</div>
+      <div style="margin-top:15px;font-weight:600;color:var(--mauve)" id="crisisResult">Start checking to see your result</div>
+    </div>
+    
+    <div class="quote-box">This is not failure. This is evolution.</div>
+    <div class="page-footer">Quarter Life Reset • Page 3</div>
+  </div>
+
+  <!-- PAGE 4: VALUES & BELIEFS -->
+  <div class="page" id="page4">
+    <h2>What actually matters to me?</h2>
+    
+    <h3>Core Values - Rank your top 5</h3>
+    <div class="grid-2">
+      <div class="checkbox-item" data-value="Freedom"><input type="checkbox"><span>Freedom</span></div>
+      <div class="checkbox-item" data-value="Security"><input type="checkbox"><span>Security</span></div>
+      <div class="checkbox-item" data-value="Love"><input type="checkbox"><span>Love</span></div>
+      <div class="checkbox-item" data-value="Creativity"><input type="checkbox"><span>Creativity</span></div>
+      <div class="checkbox-item" data-value="Ambition"><input type="checkbox"><span>Ambition</span></div>
+      <div class="checkbox-item" data-value="Peace"><input type="checkbox"><span>Peace</span></div>
+      <div class="checkbox-item" data-value="Authenticity"><input type="checkbox"><span>Authenticity</span></div>
+      <div class="checkbox-item" data-value="Success"><input type="checkbox"><span>Success</span></div>
+      <div class="checkbox-item" data-value="Connection"><input type="checkbox"><span>Connection</span></div>
+      <div class="checkbox-item" data-value="Growth"><input type="checkbox"><span>Growth</span></div>
+    </div>
+    
+    <h3>Beliefs I'm Unlearning</h3>
+    <textarea placeholder="Belief 1..." id="unlearn1" rows="2"></textarea>
+    <textarea placeholder="Belief 2..." id="unlearn2" rows="2"></textarea>
+    <textarea placeholder="Belief 3..." id="unlearn3" rows="2"></textarea>
+    <textarea placeholder="Belief 4..." id="unlearn4" rows="2"></textarea>
+    
+    <h3>New Beliefs I'm Building</h3>
+    <textarea placeholder="New belief 1..." id="newBelief1" rows="2"></textarea>
+    <textarea placeholder="New belief 2..." id="newBelief2" rows="2"></textarea>
+    <textarea placeholder="New belief 3..." id="newBelief3" rows="2"></textarea>
+    <textarea placeholder="New belief 4..." id="newBelief4" rows="2"></textarea>
+    
+    <h3>Who taught me to think this way?</h3>
+    <textarea id="whoTaught" rows="4"></textarea>
+    
+    <div class="quote-box">Unlearning is just as important as learning.</div>
+    <div class="page-footer">Quarter Life Reset • Page 4</div>
+  </div>
+
+  <!-- PAGE 5: LIFE AREAS WHEEL -->
+  <div class="page" id="page5">
+    <h2>My Life Right Now — Honest Edition</h2>
+    
+    <div id="lifeAreas">
+      <div class="slider-wrap">
+        <label>🧠 Mental Health</label>
+        <input type="range" min="1" max="10" value="5" class="slider" data-area="mental">
+        <div>Score: <span id="mental-score">5</span>/10</div>
+        <input placeholder="What's working...">
+        <input placeholder="What needs to change...">
+      </div>
+      
+      <div class="slider-wrap">
+        <label>💼 Career/Purpose</label>
+        <input type="range" min="1" max="10" value="5" class="slider" data-area="career">
+        <div>Score: <span id="career-score">5</span>/10</div>
+        <input placeholder="What's working...">
+        <input placeholder="What needs to change...">
+      </div>
+      
+      <div class="slider-wrap">
+        <label>💕 Relationships</label>
+        <input type="range" min="1" max="10" value="5" class="slider" data-area="relationships">
+        <div>Score: <span id="relationships-score">5</span>/10</div>
+        <input placeholder="What's working...">
+        <input placeholder="What needs to change...">
+      </div>
+      
+      <div class="slider-wrap">
+        <label>💰 Money & Security</label>
+        <input type="range" min="1" max="10" value="5" class="slider" data-area="money">
+        <div>Score: <span id="money-score">5</span>/10</div>
+        <input placeholder="What's working...">
+        <input placeholder="What needs to change...">
+      </div>
+      
+      <div class="slider-wrap">
+        <label>🏠 Home/Environment</label>
+        <input type="range" min="1" max="10" value="5" class="slider" data-area="home">
+        <div>Score: <span id="home-score">5</span>/10</div>
+        <input placeholder="What's working...">
+        <input placeholder="What needs to change...">
+      </div>
+      
+      <div class="slider-wrap">
+        <label>🌿 Health & Body</label>
+        <input type="range" min="1" max="10" value="5" class="slider" data-area="health">
+        <div>Score: <span id="health-score">5</span>/10</div>
+        <input placeholder="What's working...">
+        <input placeholder="What needs to change...">
+      </div>
+      
+      <div class="slider-wrap">
+        <label>🎨 Creativity & Joy</label>
+        <input type="range" min="1" max="10" value="5" class="slider" data-area="creativity">
+        <div>Score: <span id="creativity-score">5</span>/10</div>
+        <input placeholder="What's working...">
+        <input placeholder="What needs to change...">
+      </div>
+      
+      <div class="slider-wrap">
+        <label>🌙 Spirituality/Inner Life</label>
+        <input type="range" min="1" max="10" value="5" class="slider" data-area="spirituality">
+        <div>Score: <span id="spirituality-score">5</span>/10</div>
+        <input placeholder="What's working...">
+        <input placeholder="What needs to change...">
+      </div>
+    </div>
+    
+    <div class="quote-box">Honesty is the first step toward alignment.</div>
+    <div class="page-footer">Quarter Life Reset • Page 5</div>
+  </div>
+
+  <!-- PAGE 6: LETTING GO -->
+  <div class="page" id="page6">
+    <div class="dark-section">
+      <h2 style="color:var(--cream)">What I Need to Release</h2>
+      
+      <h3 style="color:var(--cream)">People I'm releasing from my energy</h3>
+      <input placeholder="1. " style="background:rgba(245,237,232,0.1);color:var(--cream)">
+      <input placeholder="2. " style="background:rgba(245,237,232,0.1);color:var(--cream)">
+      <input placeholder="3. " style="background:rgba(245,237,232,0.1);color:var(--cream)">
+      
+      <h3 style="color:var(--cream)">Old versions of myself I'm grieving</h3>
+      <textarea style="background:rgba(245,237,232,0.1);color:var(--cream)" rows="4"></textarea>
+      
+      <h3 style="color:var(--cream)">Expectations I'm letting go of</h3>
+      <div class="checkbox-item" style="background:rgba(245,237,232,0.1)"><input type="checkbox"><span>I need to have it all figured out</span></div>
+      <div class="checkbox-item" style="background:rgba(245,237,232,0.1)"><input type="checkbox"><span>I need to please everyone</span></div>
+      <div class="checkbox-item" style="background:rgba(245,237,232,0.1)"><input type="checkbox"><span>I need to be perfect</span></div>
+      <div class="checkbox-item" style="background:rgba(245,237,232,0.1)"><input type="checkbox"><span>I need to follow the "normal" timeline</span></div>
+      <div class="checkbox-item" style="background:rgba(245,237,232,0.1)"><input type="checkbox"><span>I need to do it all alone</span></div>
+      <input placeholder="Other: " style="background:rgba(245,237,232,0.1);color:var(--cream)">
+      
+      <h3 style="color:var(--cream)">What I've been holding onto that no longer serves me</h3>
+      <textarea style="background:rgba(245,237,232,0.1);color:var(--cream)" rows="5"></textarea>
+      
+      <h3 style="color:var(--cream)">The story I keep telling myself that isn't true</h3>
+      <textarea style="background:rgba(245,237,232,0.1);color:var(--cream)" rows="4"></textarea>
+      
+      <button class="burn-btn" onclick="burnIt()">🔥 Burn/Release</button>
+      <div id="burnConfirm" style="text-align:center;display:none;color:var(--sage);font-weight:600">✓ Released. You made room for new.</div>
+    </div>
+    
+    <div class="quote-box">Letting go isn't giving up. It's making room. 🌙</div>
+    <div class="page-footer">Quarter Life Reset • Page 6</div>
+  </div>
+
+  <!-- PAGE 7: BECOMING -->
+  <div class="page" id="page7">
+    <h2>My Next Era</h2>
+    
+    <h3>The version of me I'm stepping into</h3>
+    <textarea placeholder="Describe her/him in detail..." id="nextVersion" rows="6"></textarea>
+    
+    <h3>5 qualities I'm cultivating</h3>
+    <div class="grid-2">
+      <input placeholder="🌿 Quality 1" id="quality1">
+      <input placeholder="🌿 Quality 2" id="quality2">
+      <input placeholder="🌿 Quality 3" id="quality3">
+      <input placeholder="🌿 Quality 4" id="quality4">
+      <input placeholder="🌿 Quality 5" id="quality5">
+    </div>
+    
+    <h3>Daily habits of my future self</h3>
+    <div class="checkbox-item"><input type="checkbox"><span>🧘 Morning stillness</span></div>
+    <div class="checkbox-item"><input type="checkbox"><span>📚 Reading 20 mins</span></div>
+    <div class="checkbox-item"><input type="checkbox"><span>💧 Hydration</span></div>
+    <div class="checkbox-item"><input type="checkbox"><span>🚶 Daily walk</span></div>
+    <div class="checkbox-item"><input type="checkbox"><span>📵 Phone-free mornings</span></div>
+    <input placeholder="Add your own habit..." id="newHabit">
+    
+    <h3>Boundaries I'm setting</h3>
+    <textarea placeholder="With family..." id="boundaryFamily" rows="2"></textarea>
+    <textarea placeholder="With work..." id="boundaryWork" rows="2"></textarea>
+    <textarea placeholder="With myself..." id="boundarySelf" rows="2"></textarea>
+    
+    <h3>My non-negotiables now</h3>
+    <input placeholder="• " id="noneg1">
+    <input placeholder="• " id="noneg2">
+    <input placeholder="• " id="noneg3">
+    
+    <div class="quote-box">She's not who she was. She's becoming. ✦</div>
+    <div class="page-footer">Quarter Life Reset • Page 7</div>
+  </div>
+
+  <!-- PAGE 8: MENTAL HEALTH -->
+  <div class="page" id="page8">
+    <h2>How am I really feeling?</h2>
+    
+    <h3>Emotion Wheel - Tap what you feel</h3>
+    <div class="mood-wheel">
+      <div class="mood-btn" data-emotion="Joy">😊</div>
+      <div class="mood-btn" data-emotion="Sad">😢</div>
+      <div class="mood-btn" data-emotion="Anger">😠</div>
+      <div class="mood-btn" data-emotion="Fear">😨</div>
+      <div class="mood-btn" data-emotion="Surprise">😮</div>
+      <div class="mood-btn" data-emotion="Disgust">🤢</div>
+      <div class="mood-btn" data-emotion="Calm">😌</div>
+      <div class="mood-btn" data-emotion="Anxious">😰</div>
+      <div class="mood-btn" data-emotion="Hopeful">🤞</div>
+      <div class="mood-btn" data-emotion="Tired">😴</div>
+      <div class="mood-btn" data-emotion="Lonely">😔</div>
+      <div class="mood-btn" data-emotion="Grateful">🙏</div>
+    </div>
+    
+    <h3>When I feel overwhelmed, I...</h3>
+    <textarea id="whenOverwhelmed" rows="4"></textarea>
+    
+    <h3>My triggers right now</h3>
+    <input placeholder="Type triggers separated by commas..." id="triggers">
+    
+    <h3>My support system</h3>
+    <div class="grid-3">
+      <input placeholder="Person 1 + How they help">
+      <input placeholder="Person 2 + How they help">
+      <input placeholder="Person 3 + How they help">
+    </div>
+    
+    <h3>Things that help me regulate</h3>
+    <div class="checkbox-item"><input type="checkbox"><span>Deep breathing</span></div>
+    <div class="checkbox-item"><input type="checkbox"><span>Walking outside</span></div>
+    <div class="checkbox-item"><input type="checkbox"><span>Journaling</span></div>
+    <div class="checkbox-item"><input type="checkbox"><span>Music</span></div>
+    
+    <h3>Things I say to myself that I need to stop</h3>
+    <input placeholder="1. " id="stopSay1">
+    <input placeholder="2. " id="stopSay2">
+    <input placeholder="3. " id="stopSay3">
+    
+    <p style="font-size:12px;opacity:0.6;margin-top:30px;text-align:center">If you're in crisis, please reach out to a mental health professional or crisis helpline in your country.</p>
+    
+    <div class="quote-box">Feeling everything deeply is a superpower. ✦</div>
+    <div class="page-footer">Quarter Life Reset • Page 8</div>
+  </div>
+
+  <!-- PAGE 9: CAREER & PURPOSE -->
+  <div class="page" id="page9">
+    <h2>What am I here to do?</h2>
+    
+    <div class="grid-2">
+      <div>
+        <h3>What I'm currently doing</h3>
+        <textarea id="currentlyDoing" rows="5"></textarea>
+      </div>
+      <div>
+        <h3>What lights me up</h3>
+        <textarea id="lightsMeUp" rows="5"></textarea>
+      </div>
+    </div>
+    
+    <h3>Ikigai Mini-Map</h3>
+    <div class="grid-2">
+      <textarea placeholder="What I love..." id="ikigaiLove" rows="4"></textarea>
+      <textarea placeholder="What I'm good at..." id="ikigaiGood" rows="4"></textarea>
+      <textarea placeholder="What world needs..." id="ikigaiNeed" rows="4"></textarea>
+      <textarea placeholder="What I can earn from..." id="ikigaiEarn" rows="4"></textarea>
+    </div>
+    
+    <h3>My dream work day looks like...</h3>
+    <textarea placeholder="6am: ... 7am: ... 8am: ..." id="dreamDay" rows="6"></textarea>
+    
+    <h3>Skills I want to build in the next 90 days</h3>
+    <input placeholder="1. " id="skill1">
+    <input placeholder="2. " id="skill2">
+    <input placeholder="3. " id="skill3">
+    
+    <h3>Side project/passion project I keep postponing</h3>
+    <textarea id="sideProject" rows="4"></textarea>
+    
+    <h3>The fear holding me back from my purpose</h3>
+    <textarea id="purposeFear" rows="4"></textarea>
+    
+    <div class="quote-box">You don't have to have it all figured out to take the next step.</div>
+    <div class="page-footer">Quarter Life Reset • Page 9</div>
+  </div>
+
+  <!-- PAGE 10: RELATIONSHIPS -->
+  <div class="page" id="page10">
+    <h2>Who's in my world?</h2>
+    
+    <h3>People who fill my cup ☀️</h3>
+    <input placeholder="1. Name + why" id="fillCup1">
+    <input placeholder="2. Name + why" id="fillCup2">
+    <input placeholder="3. Name + why" id="fillCup3">
+    
+    <h3>People who drain me 🌧️</h3>
+    <input placeholder="1. Name + why" id="drain1">
+    <input placeholder="2. Name + why" id="drain2">
+    <input placeholder="3. Name + why" id="drain3">
+    
+    <h3>Relationships I need to invest in more</h3>
+    <textarea id="investMore" rows="4"></textarea>
+    
+    <h3>Friendships I've outgrown (and that's okay)</h3>
+    <textarea id="outgrown" rows="4"></textarea>
+    
+    <h3>Green/Yellow/Red flags in relationships</h3>
+    <div class="checkbox-item"><input type="checkbox"><span>🟢 Respects my boundaries</span></div>
+    <div class="checkbox-item"><input type="checkbox"><span>🟡 Sometimes dismissive</span></div>
+    <div class="checkbox-item"><input type="checkbox"><span>🔴 Gaslighting/manipulation</span></div>
+    
+    <h3>The kind of love/connection I'm calling in</h3>
+    <textarea id="callingIn" rows="5"></textarea>
+    
+    <h3>Boundaries I need in relationships</h3>
+    <input placeholder="1. " id="relBoundary1">
+    <input placeholder="2. " id="relBoundary2">
+    <input placeholder="3. " id="relBoundary3">
+    <input placeholder="4. " id="relBoundary4">
+    <input placeholder="5. " id="relBoundary5">
+    
+    <div class="quote-box">Your circle should feel like sunlight. ☀️</div>
+    <div class="page-footer">Quarter Life Reset • Page 10</div>
+  </div>
+
+  <!-- PAGE 11: 90-DAY PLAN -->
+  <div class="page" id="page11">
+    <h2>The Reset Roadmap</h2>
+
+    <div class="grid-3">
+      <div>
+        <h3>Month 1: Theme</h3>
+        <input placeholder="e.g. Stabilize" id="month1Theme">
+        <h4>Top 3 Goals</h4>
+        <input placeholder="1. " id="m1g1">
+        <input placeholder="2. " id="m1g2">
+        <input placeholder="3. " id="m1g3">
+        <h4>Habit Focus</h4>
+        <input placeholder="1 habit..." id="m1habit">
+        <h4>Let Go</h4>
+        <input placeholder="1 thing..." id="m1letgo">
+        <h4>Gain</h4>
+        <input placeholder="1 thing..." id="m1gain">
+      </div>
+
+      <div>
+        <h3>Month 2: Theme</h3>
+        <input placeholder="e.g. Build" id="month2Theme">
+        <h4>Top 3 Goals</h4>
+        <input placeholder="1. " id="m2g1">
+        <input placeholder="2. " id="m2g2">
+        <input placeholder="3. " id="m2g3">
+        <h4>Habit Focus</h4>
+        <input placeholder="1 habit..." id="m2habit">
+        <h4>Let Go</h4>
+        <input placeholder="1 thing..." id="m2letgo">
+        <h4>Gain</h4>
+        <input placeholder="1 thing..." id="m2gain">
+      </div>
+
+      <div>
+        <h3>Month 3: Theme</h3>
+        <input placeholder="e.g. Bloom" id="month3Theme">
+        <h4>Top 3 Goals</h4>
+        <input placeholder="1. " id="m3g1">
+        <input placeholder="2. " id="m3g2">
+        <input placeholder="3. " id="m3g3">
+        <h4>Habit Focus</h4>
+        <input placeholder="1 habit..." id="m3habit">
+        <h4>Let Go</h4>
+        <input placeholder="1 thing..." id="m3letgo">
+        <h4>Gain</h4>
+        <input placeholder="1 thing..." id="m3gain">
+      </div>
+    </div>
+
+    <h3>Daily Reset Ritual</h3>
+    <div class="grid-2">
+      <div>
+        <h4>Morning</h4>
+        <div class="checkbox-item"><input type="checkbox"><span>Wake up + hydrate</span></div>
+        <div class="checkbox-item"><input type="checkbox"><span>Set intention</span></div>
+        <div class="checkbox-item"><input type="checkbox"><span>3 priorities</span></div>
+      </div>
+      <div>
+        <h4>Evening</h4>
+        <div class="checkbox-item"><input type="checkbox"><span>Gratitude</span></div>
+        <div class="checkbox-item"><input type="checkbox"><span>Reflect on day</span></div>
+        <div class="checkbox-item"><input type="checkbox"><span>Plan tomorrow</span></div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin:30px 0">
+      <div style="font-size:24px;margin-bottom:15px">Progress Milestones</div>
+      <div style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:15px">
+        <div>Week 1 ✦</div>
+        <div>Week 4 🌱</div>
+        <div>Week 8 🌿</div>
+        <div>Week 12 🌸</div>
+      </div>
+    </div>
+
+    <div class="quote-box">90 days of small choices = a completely different life.</div>
+    <div class="page-footer">Quarter Life Reset • Page 11</div>
+  </div>
+
+  <!-- PAGE 12: THE RESET LETTER -->
+  <div class="page" id="page12">
+    <h2>A Letter to Myself</h2>
+
+    <div style="background:var(--cream);padding:30px;border-radius:20px">
+      <h3>Dear <span id="letterName">[name]</span>...</h3>
+      <textarea class="lined" placeholder="Write your letter here... let it flow" id="letterBody" rows="12"></textarea>
+
+      <h3>What I want to remember about this time in my life</h3>
+      <textarea id="remember" rows="4"></textarea>
+
+      <h3>What I forgive myself for</h3>
+      <textarea id="forgive" rows="4"></textarea>
+
+      <h3>What I'm most proud of</h3>
+      <input placeholder="1. " id="proud1">
+      <input placeholder="2. " id="proud2">
+      <input placeholder="3. " id="proud3">
+
+      <h3>Promise I'm making to myself</h3>
+      <div style="border:3px solid var(--gold);padding:20px;border-radius:15px;text-align:center;margin:20px 0">
+        <textarea placeholder="I promise to..." id="promise" rows="3" style="background:white;border:none"></textarea>
+        <div style="margin-top:20px;padding-top:20px;border-top:2px solid var(--cream)">
+          <input placeholder="Your signature" style="background:white;border:none;text-align:center;font-style:italic">
+        </div>
+      </div>
+
+      <div class="quote-box">You didn't come this far to only come this far. Keep going. You are the one you've been waiting for. 🌙✦</div>
+
+      <div style="text-align:center;margin-top:30px">
+        <div>Date: <input type="date" style="width:auto;display:inline-block"></div>
+        <div class="wax-seal">❤️</div>
+        <div style="font-style:italic;color:var(--terracotta)">Sealed with self-love</div>
+      </div>
+    </div>
+
+    <div class="page-footer">Quarter Life Reset • Page 12</div>
+  </div>
+
+</div>
+
+<!-- Print Button -->
+<button class="print-btn" onclick="window.print()">📄 Print / Save PDF</button>
+
+<script>
+// Page navigation
+function showPage(num){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page'+num).classList.add('active');
+  document.querySelectorAll('.nav button')[num-1].classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// Crisis score counter
+document.querySelectorAll('#crisisChecklist input[type="checkbox"]').forEach(cb=>{
+  cb.addEventListener('change',()=>{
+    const checked = document.querySelectorAll('#crisisChecklist input:checked').length;
+    document.getElementById('crisisScore').textContent = checked;
+    let result = '';
+    if(checked <= 7) result = 'In transition - You\'re moving through change';
+    else if(checked <= 14) result = 'Deep in it - This is real, and you\'re handling it';
+    else result = 'Full reset needed - Time to rebuild from the ground up';
+    document.getElementById('crisisResult').textContent = result;
+  });
+});
+
+// Checkbox animation
+document.querySelectorAll('.checkbox-item').forEach(item=>{
+  item.addEventListener('click',e=>{
+    if(e.target.tagName!== 'INPUT'){
+      const cb = item.querySelector('input[type="checkbox"]');
+      cb.checked =!cb.checked;
+    }
+    item.classList.toggle('checked', item.querySelector('input').checked);
+  });
+});
+
+// Sliders
+document.querySelectorAll('.slider').forEach(slider=>{
+  slider.addEventListener('input',e=>{
+    const area = e.target.dataset.area;
+    document.getElementById(area+'-score').textContent = e.target.value;
+  });
+});
+
+// Mood wheel
+document.querySelectorAll('.mood-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+// Burn button
+function burnIt(){
+  document.querySelectorAll('.burnable').forEach(el=>{
+    el.classList.add('burned');
+    el.style.pointerEvents = 'none';
+  });
+  document.getElementById('burnConfirm').style.display = 'block';
+}
+
+// Auto save to localStorage
+document.querySelectorAll('input,textarea').forEach(input=>{
+  if(input.id){
+    input.value = localStorage.getItem(input.id) || input.value;
+    input.addEventListener('input',()=>localStorage.setItem(input.id,input.value));
+  }
+});
+
+// Set name in letter
+document.getElementById('name')?.addEventListener('input',e=>{
+  document.getElementById('letterName').textContent = e.target.value || '[name]';
+});
+
+// Set today as default date
+document.getElementById('startDate').valueAsDate = new Date();
+
+// Auto resize textareas
+document.querySelectorAll('textarea').forEach(ta=>{
+  ta.addEventListener('input',()=>{
+    ta.style.height = 'auto';
+    ta.style.height = ta.scrollHeight + 'px';
+  });
+});
+</script>
+</body>
+</html>

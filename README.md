@@ -1,1 +1,0 @@
-# Quarter-Life-Reset-Planner
